@@ -2,7 +2,6 @@ package pt.studymatch.backend.service;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -19,6 +18,14 @@ public class MatchingService {
 
         this.profileReader = profileReader;
     }
+
+    public List<PlannedGroup> planGroups(
+        List<String> studentNumbers) {
+
+    return GroupBalanceCalculator.calculate(
+            distribute(studentNumbers)
+    );
+}
 
     public List<List<MatchingStudentProfile>> distribute(
             List<String> studentNumbers) {
@@ -38,7 +45,7 @@ public class MatchingService {
                 profileReader.readProfiles(studentNumbers);
 
         Map<String, Double> globalAverages =
-                calculateGlobalAverages(profiles);
+        GroupBalanceCalculator.calculateAverages(profiles);
 
         List<MatchingStudentProfile> orderedProfiles =
                 orderProfiles(profiles);
@@ -64,33 +71,6 @@ public class MatchingService {
                 .toList();
     }
 
-    private Map<String, Double> calculateGlobalAverages(
-            List<MatchingStudentProfile> profiles) {
-
-        Map<String, DoubleSummaryStatistics> statistics =
-                new TreeMap<>();
-
-        for (MatchingStudentProfile profile : profiles) {
-
-            profile.knownScores().forEach(
-                    (code, score) -> statistics
-                            .computeIfAbsent(
-                                    code,
-                                    key -> new DoubleSummaryStatistics()
-                            )
-                            .accept(score)
-            );
-        }
-
-        Map<String, Double> averages = new TreeMap<>();
-
-        statistics.forEach(
-                (code, values) ->
-                        averages.put(code, values.getAverage())
-        );
-
-        return averages;
-    }
 
     private List<MatchingStudentProfile> orderProfiles(
             List<MatchingStudentProfile> profiles) {
@@ -128,31 +108,32 @@ public class MatchingService {
     }
 
     private GroupDraft selectGroup(
-            List<GroupDraft> groups,
-            MatchingStudentProfile profile,
-            Map<String, Double> globalAverages) {
+        List<GroupDraft> groups,
+        MatchingStudentProfile profile,
+        Map<String, Double> globalAverages) {
 
-        return groups.stream()
-                .filter(group -> !group.isFull())
-                .min(
-                        Comparator.comparingDouble(
-                                GroupDraft::fillRatio
-                        )
-                        .thenComparingDouble(
-                                group -> group.placementCost(
-                                        profile,
-                                        globalAverages
-                                )
-                        )
-                        .thenComparingInt(
-                                group -> group.index
-                        )
-                )
-                .orElseThrow(
-                        () -> new IllegalStateException(
-                                "Nao existe um grupo disponivel."
-                        )
-                );
+    return groups.stream()
+            .filter(group -> !group.isFull())
+            .min(
+                    Comparator.comparingDouble(
+                            (GroupDraft group) ->
+                                    group.placementCost(
+                                            profile,
+                                            globalAverages
+                                    )
+                    )
+                    .thenComparingDouble(
+                            GroupDraft::fillRatio
+                    )
+                    .thenComparingInt(
+                            group -> group.index
+                    )
+            )
+            .orElseThrow(
+                    () -> new IllegalStateException(
+                            "Nao existe um grupo disponivel."
+                    )
+            );
     }
 
     private static final class GroupDraft {
