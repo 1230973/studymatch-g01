@@ -61,17 +61,8 @@ public class MatchingProfileReader {
 
         for (String studentNumber : studentNumbers) {
 
-            if (studentNumber == null
-                    || studentNumber.isBlank()) {
-
-                throw new IllegalArgumentException(
-                        "Numero de estudante invalido."
-                );
-            }
-
-            String normalized = studentNumber
-                    .trim()
-                    .toUpperCase(Locale.ROOT);
+            String normalized =
+                    normalizeStudentNumber(studentNumber);
 
             if (!uniqueNumbers.add(normalized)) {
 
@@ -82,6 +73,21 @@ public class MatchingProfileReader {
         }
 
         return uniqueNumbers;
+    }
+
+    private String normalizeStudentNumber(
+            String studentNumber) {
+
+        if (studentNumber == null
+                || studentNumber.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Numero de estudante invalido."
+            );
+        }
+
+        return studentNumber.trim()
+                .toUpperCase(Locale.ROOT);
     }
 
     private MatchingStudentProfile convertProfile(
@@ -96,25 +102,10 @@ public class MatchingProfileReader {
                 continue;
             }
 
-            if (!"ACADEMIC".equals(competency.source())
-                    && !"COLD_START".equals(competency.source())) {
+            validateSource(competency.source());
 
-                throw new IllegalStateException(
-                        "Origem de competencia invalida."
-                );
-            }
-
-            Double score = competency.score();
-
-            if (score == null
-                    || !Double.isFinite(score)
-                    || score < 0
-                    || score > 100) {
-
-                throw new IllegalStateException(
-                        "Pontuacao de competencia invalida."
-                );
-            }
+            Double score =
+                    validateScore(competency.score());
 
             knownScores.put(competency.code(), score);
         }
@@ -123,5 +114,31 @@ public class MatchingProfileReader {
                 response.studentNumber(),
                 knownScores
         );
+    }
+
+    private void validateSource(String source) {
+
+        if (!"ACADEMIC".equals(source)
+                && !"COLD_START".equals(source)) {
+
+            throw new IllegalStateException(
+                    "Origem de competencia invalida."
+            );
+        }
+    }
+
+    private Double validateScore(Double score) {
+
+        if (score == null
+                || !Double.isFinite(score)
+                || score < 0
+                || score > 100) {
+
+            throw new IllegalStateException(
+                    "Pontuacao de competencia invalida."
+            );
+        }
+
+        return score;
     }
 }
