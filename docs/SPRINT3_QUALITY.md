@@ -87,16 +87,53 @@ backend/target/site/jacoco/jacoco.xml
 
 Pendente.
 
+
 ## 8. Comparação antes e depois das melhorias
 
-| Métrica | Antes | Depois |
-|---|---:|---:|
-| Line Coverage | 79,48% | Pendente |
-| Branch Coverage | 66,67% | Pendente |
-| Testes automatizados | 82 | Pendente |
-| Cyclomatic Complexity | Pendente | Pendente |
-| Duplicated Lines (%) | Pendente | Pendente |
-| Maintainability Issues | Pendente | Pendente |
+Data: 29/11/2026
+
+Foram acrescentadas duas classes de teste:
+
+- GroupGenerationValidationTest: 21 casos de teste.
+- MatchingProfileReaderAdditionalTest: 7 casos de teste.
+
+Os novos testes abrangem metadados inválidos,
+estudantes duplicados, grupos inválidos, participantes
+não elegíveis e pontuações de competências inválidas.
+
+| Métrica | Antes | Depois | Variação |
+|---|---:|---:|---:|
+| Line Coverage | 79,48% | 80,89% | +1,41 p.p. |
+| Branch Coverage | 66,67% | 78,57% | +11,90 p.p. |
+| Linhas não cobertas | 190 | 177 | -13 |
+| Branches não cobertas | 70 | 45 | -25 |
+| Testes automatizados | 82 | 110 | +28 |
+| Falhas | 0 | 0 | Sem regressões detetadas |
+| Erros | 0 | 0 | Sem regressões detetadas |
+| Cyclomatic Complexity | Pendente | Pendente | Pendente |
+| Duplicated Lines (%) | Pendente | Pendente | Pendente |
+| Maintainability Issues | Pendente | Pendente | Pendente |
+
+### Interpretação
+
+Os objetivos propostos de 80% de Line Coverage
+e 75% de Branch Coverage foram atingidos.
+
+A cobertura de branches aumentou 11,90 pontos
+percentuais, demonstrando que os novos testes
+exercitam caminhos de decisão anteriormente
+não cobertos.
+
+Os 110 testes foram executados com sucesso.
+
+Esta melhoria reforça a robustez e a capacidade
+de deteção de regressões, sem modificar o
+comportamento do código de produção.
+
+Comando de validação:
+
+mvn -f backend/pom.xml clean verify
+
 
 ## 9. Limitações da análise inicial
 
