@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   getGroupingContexts,
   createGroupingContext,
@@ -30,36 +30,15 @@ function GroupFormationPanel({ students }) {
   const [activeGeneration, setActiveGeneration] = useState(null)
   const [strategy, setStrategy] = useState('BALANCED_COMPETENCIES')
 
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [savingContext, setSavingContext] = useState(false)
   const [savingParticipants, setSavingParticipants] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
-  useEffect(() => {
-    loadContexts()
-  }, [])
 
-  async function loadContexts() {
-    setLoading(true)
-    setError('')
-    try {
-      const data = await getGroupingContexts()
-      setContexts(data)
-      if (data.length > 0 && !selectedContextId) {
-        await handleSelectContext(data[0].id)
-      }
-    } catch (err) {
-      if (err.status !== 404) {
-        setError(err.message)
-      }
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function handleSelectContext(contextId) {
+  const handleSelectContext = useCallback(async (contextId) => {
     setSelectedContextId(String(contextId))
     setError('')
     setSuccess('')
@@ -76,17 +55,72 @@ function GroupFormationPanel({ students }) {
         getContextParticipants(contextId),
         getContextGenerations(contextId),
       ])
+
       setSelectedNumbers(participantsData.map((p) => p.studentNumber))
       setGenerations(generationsData)
 
       if (generationsData.length > 0) {
-        const latest = await getGenerationDetails(contextId, generationsData[0].id)
+        const latest = await getGenerationDetails(
+          contextId,
+          generationsData[0].id
+        )
+
         setActiveGeneration(latest)
       }
     } catch (err) {
       setError(err.message)
     }
-  }
+  }, [])
+
+  const loadContexts = useCallback(async (currentContextId) => {
+    setLoading(true)
+    setError('')
+
+    try {
+      const data = await getGroupingContexts()
+      setContexts(data)
+
+      if (data.length > 0 && !currentContextId) {
+        await handleSelectContext(data[0].id)
+      }
+    } catch (err) {
+      if (err.status !== 404) {
+        setError(err.message)
+      }
+    } finally {
+      setLoading(false)
+    }
+  }, [handleSelectContext])
+
+  useEffect(() => {
+    let active = true
+
+    getGroupingContexts()
+      .then(async (data) => {
+        if (!active) return
+
+        setContexts(data)
+
+        if (data.length > 0) {
+          await handleSelectContext(data[0].id)
+        }
+      })
+      .catch((err) => {
+        if (active && err.status !== 404) {
+          setError(err.message)
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [handleSelectContext])
+
 
   async function handleCreateContext(event) {
     event.preventDefault()
@@ -205,7 +239,7 @@ function GroupFormationPanel({ students }) {
         <button
           type="button"
           className="refresh-button"
-          onClick={loadContexts}
+          onClick={() => loadContexts(selectedContextId)}
           disabled={loading}
         >
           Atualizar Contextos
@@ -345,8 +379,8 @@ function GroupFormationPanel({ students }) {
                 onChange={(e) => setStrategy(e.target.value)}
               >
                 <option value="BALANCED_COMPETENCIES">
-                    Equilíbrio de Competências
-              </option>
+                  Equilíbrio de Competências
+                </option>
               </select>
 
               <div className="generation-buttons">
