@@ -16,4 +16,8 @@ public interface GroupMembershipRepository
 
     boolean existsByGenerationIdAndStudentId(
             Long generationId, Long studentId);
+
+    List<GroupMembership>
+        findByStudent_IdOrderByGeneration_GeneratedAtDescGeneration_IdDesc(
+                Long studentId);
 }
