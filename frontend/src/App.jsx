@@ -50,6 +50,7 @@ function App() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [createdCredentials, setCreatedCredentials] = useState(null)
   const [form, setForm] = useState(initialForm)
 
   // Pesquisa e Filtragem de estudantes (Professor)
@@ -198,6 +199,7 @@ function App() {
   }
 
   async function handleLogout() {
+    setCreatedCredentials(null)
     try {
       await logout()
     } catch {
@@ -232,29 +234,40 @@ function App() {
     }))
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault()
-    setSaving(true)
-    setError('')
-    setSuccess('')
 
-    try {
-      await createStudent({
-        ...form,
-        enrolledYear: Number(form.enrolledYear),
-      })
+async function handleSubmit(event) {
+  event.preventDefault()
 
-      setSuccess(
-        'Estudante registado com sucesso! (Conta criada com senha inicial: aluno123)'
-      )
-      setForm(initialForm)
-      await loadStudents()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setSaving(false)
-    }
+  if (createdCredentials) {
+    return
   }
+
+  setSaving(true)
+  setError('')
+  setSuccess('')
+
+  try {
+    const createdStudent = await createStudent({
+      ...form,
+      enrolledYear: Number(form.enrolledYear),
+    })
+
+    setCreatedCredentials({
+      username: createdStudent.studentNumber,
+      password: createdStudent.initialPassword,
+    })
+
+    setSuccess('Estudante registado com sucesso!')
+    setForm(initialForm)
+
+    await loadStudents()
+  } catch (err) {
+    setError(err.message)
+  } finally {
+    setSaving(false)
+  }
+}
+
 
   function handleEditChange(event) {
     const { name, value } = event.target
@@ -295,7 +308,7 @@ function App() {
     }))
   }
 
-  
+
   async function handleAddGrade(event) {
     event.preventDefault()
 
@@ -536,23 +549,30 @@ function App() {
               </p>
             )}
 
-            <div className="demo-credentials-box">
-              <h4>Contas de Demonstração (Perfil Demo):</h4>
-              <ul>
-                <li>
-                  <strong>Professor:</strong> utilizador <code>professor</code> |
-                  senha <code>prof123</code>
-                </li>
-                <li>
-                  <strong>Aluno 1:</strong> utilizador <code>2026001</code> |
-                  senha <code>aluno123</code>
-                </li>
-                <li>
-                  <strong>Aluno 2 (Cold Start):</strong> utilizador{' '}
-                  <code>2026002</code> | senha <code>aluno123</code>
-                </li>
-              </ul>
-            </div>
+
+<div className="demo-credentials-box">
+  <h4>Contas de demonstração</h4>
+
+  <ul>
+    <li>
+      <strong>Professor:</strong> <code>professor</code>
+    </li>
+
+    <li>
+      <strong>Aluno 1:</strong> <code>2026001</code>
+    </li>
+
+    <li>
+      <strong>Aluno 2 (Cold Start):</strong> <code>2026002</code>
+    </li>
+  </ul>
+
+  <p>
+    As palavras-passe são configuradas pelo responsável
+    pelo ambiente de demonstração.
+  </p>
+</div>
+
           </section>
         </main>
 
@@ -1130,7 +1150,7 @@ function App() {
                 placeholder="EI"
               />
 
-              <button type="submit" disabled={saving}>
+              <button type="submit" disabled={saving || Boolean(createdCredentials)}>
                 {saving ? 'A guardar...' : 'Registar estudante'}
               </button>
             </form>
@@ -1143,6 +1163,44 @@ function App() {
           </section>
           </>
         )}
+
+{createdCredentials && (
+  <div className="created-credentials-box">
+    <h3>Credenciais da nova conta</h3>
+
+    <p>
+      <strong>Utilizador:</strong>{' '}
+      {createdCredentials.username}
+    </p>
+
+    <label htmlFor="generatedCredential">
+      Palavra-passe inicial
+    </label>
+
+    <input
+      id="generatedCredential"
+      type="text"
+      value={createdCredentials.password}
+      readOnly
+      autoComplete="off"
+      onFocus={(event) => event.target.select()}
+    />
+
+    <p>
+      Guarda esta palavra-passe em segurança e entrega-a
+      exclusivamente ao estudante. Não será apresentada
+      novamente nas consultas.
+    </p>
+
+    <button
+      type="button"
+      onClick={() => setCreatedCredentials(null)}
+    >
+      Já guardei as credenciais
+    </button>
+  </div>
+)}
+
       </main>
 
       <footer className="footer">

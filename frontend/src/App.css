@@ -1222,3 +1222,46 @@
 .group-members-list li {
   margin: 4px 0;
 }
+
+/* Credenciais iniciais de uma nova conta */
+.created-credentials-box {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #94a3b8;
+  border-radius: 12px;
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+.created-credentials-box h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.created-credentials-box input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 8px 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 15px;
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.created-credentials-box button {
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.created-credentials-box button:hover {
+  background-color: #1d4ed8;
+}

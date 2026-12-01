@@ -355,3 +355,197 @@ A análise deve ser repetida após a integração
 das restantes funcionalidades do Sprint 3,
 para avaliar a versão final do produto.
 
+## 14. Avaliação da versão integrada do Sprint 3
+
+Data: 01/12/2026
+Branch: integration/25-group-formation
+
+Ferramentas:
+- SonarQube Community Build 26.11.0.134175
+- SonarScanner Maven 5.5.0.6356
+- JaCoCo 0.8.13
+- JUnit 5
+- Java 25, com compilação para Java 17
+
+### 14.1. Identificação dos problemas de segurança
+
+Após a integração das funcionalidades de autenticação,
+formação de grupos e frontend, a análise SonarQube
+identificou quatro problemas de segurança classificados
+como Blocker.
+
+Problemas identificados:
+
+- DemoDataConfig.java: três credenciais fixas.
+- StudentService.java: uma credencial inicial comum.
+
+A classificação de segurança era E.
+
+Apesar de as palavras-passe serem armazenadas através
+de hash, os valores originais encontravam-se diretamente
+no código-fonte.
+
+### 14.2. Modificações realizadas
+
+Foram implementadas as seguintes melhorias:
+
+- Configuração das credenciais demo através de variáveis
+  de ambiente.
+- Possibilidade de substituir as credenciais demo
+  existentes sem eliminar os dados académicos.
+- Geração individual de palavras-passe para novos alunos
+  através de SecureRandom.
+- Geração de 24 bytes aleatórios, codificados em
+  Base64 URL-safe, resultando em 32 caracteres.
+- Armazenamento das credenciais através de hash.
+- DTO específico para a resposta de criação de estudantes.
+- Utilização de Cache-Control: no-store na resposta
+  que contém a palavra-passe inicial.
+- Remoção das palavras-passe fixas da interface.
+- Apresentação da credencial apenas no momento do registo.
+- Limpeza da credencial apresentada após confirmação
+  do professor ou término da sessão.
+
+### 14.3. Verificação da melhoria
+
+Foram acrescentados seis testes de segurança relativos
+à criação de contas, armazenamento de credenciais,
+autenticação e autorização.
+
+Foram também realizados dez testes manuais através
+do frontend, utilizando a base de dados PostgreSQL.
+
+Todos os dez testes manuais foram concluídos com sucesso.
+
+A primeira análise após as correções eliminou os
+quatro problemas de segurança, mas apresentou
+cobertura insuficiente do código novo.
+
+O Quality Gate falhou devido à cobertura de 45,1%,
+inferior ao objetivo de 80%.
+
+### 14.4. Reforço dos testes
+
+Foram adicionados oito testes à classe DemoDataConfigTest.
+
+Os testes verificam:
+
+- Criação das contas de demonstração.
+- Preservação das credenciais existentes.
+- Substituição explícita das credenciais.
+- Rejeição de credenciais inválidas.
+- Rejeição de configurações em falta.
+- Rejeição de papéis incompatíveis.
+- Rejeição de associações incorretas entre contas e alunos.
+- Suporte de credenciais iguais entre alunos demo.
+
+Após estas alterações, o total de testes automatizados
+aumentou de 143 para 157.
+
+A cobertura do código novo aumentou de 45,1% para 88,5%,
+sem alteração dos critérios do Quality Gate.
+
+### 14.5. Comparação antes e depois
+
+| Métrica | Antes | Depois |
+|---|---:|---:|
+| Problemas de segurança | 4 | 0 |
+| Security Rating | E | A |
+| Reliability Rating | A | A |
+| Maintainability Rating | A | A |
+| Testes automatizados | 143 | 157 |
+| Cobertura global SonarQube | 83,4% | 86,8% |
+| Duplicação | 0,9% | 0,9% |
+| Quality Gate | Passed | Passed |
+
+Comparação do reforço dos testes:
+
+| Métrica | Antes dos testes | Depois dos testes |
+|---|---:|---:|
+| Cobertura do código novo | 45,1% | 88,5% |
+| Quality Gate | Failed | Passed |
+
+A cobertura do código novo aumentou 43,4 pontos
+percentuais.
+
+Os quatro problemas de segurança foram eliminados,
+sem introduzir novos problemas de manutenção ou
+fiabilidade detetados pelo SonarQube.
+
+### 14.6. Métricas da versão integrada
+
+| Métrica | Resultado |
+|---|---:|
+| Quality Gate | Passed |
+| Coverage | 86,8% |
+| Line Coverage | 89,0% |
+| Branch Coverage | 76,6% |
+| New Code Coverage | 88,5% |
+| Cyclomatic Complexity | 450 |
+| Cognitive Complexity | 147 |
+| NCLOC | 3833 |
+| Duplicated Lines | 0,9% |
+| New Code Duplications | 0,0% |
+| Security Issues | 0 |
+| Reliability Issues | 0 |
+| Maintainability Issues | 0 |
+| Testes automatizados | 157 |
+
+### 14.7. Interpretação
+
+Os objetivos internos de 80% de cobertura de linhas
+e 75% de cobertura de branches foram atingidos.
+
+Comparativamente à análise anterior do matching,
+a cobertura global aumentou e a duplicação diminuiu.
+
+A complexidade acumulada aumentou juntamente com
+a dimensão do código e a integração de funcionalidades.
+
+A eliminação dos problemas de segurança e o reforço
+dos testes demonstram uma melhoria mensurável
+da qualidade do software.
+
+### 14.8. Evidências
+
+As evidências encontram-se nas seguintes pastas:
+
+- docs/evidence/sonarqube/
+- docs/evidence/jacoco/
+
+Incluem resultados anteriores e posteriores às
+correções, capturas do dashboard e relatórios
+XML de cobertura.
+
+### 14.9. Limitações
+
+A ausência de problemas reportados pelo SonarQube
+não garante a inexistência de vulnerabilidades.
+
+A edição Community apresenta limitações na análise
+de determinadas vulnerabilidades de segurança.
+
+A análise OWASP ZAP e os testes JMeter continuam
+necessários para completar a avaliação.
+
+As contas de demonstração existentes foram atualizadas,
+mas as restantes contas antigas poderão ainda utilizar
+as credenciais anteriores.
+
+Não foi implementada a alteração obrigatória da
+palavra-passe no primeiro login nem um mecanismo
+de recuperação de credenciais.
+
+O ambiente demo destina-se exclusivamente à execução
+local e não a um ambiente de produção.
+
+A última análise apresenta um aviso de informação
+Git blame em falta, a verificar após o commit local.
+
+A execução Postman posterior às alterações de
+segurança terminou com sucesso: 25 pedidos e
+56 asserções aprovadas, sem falhas.
+
+Os resultados encontram-se documentados em
+docs/SPRINT3_POSTMAN.md.
+

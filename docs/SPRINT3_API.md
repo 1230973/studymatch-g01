@@ -318,3 +318,39 @@ Estes são cenários planeados; a execução, exportação e evidências Postman
 - Rever outros caminhos de autorização e comportamentos concorrentes, incluindo alteração da seleção durante a geração. A proteção por CSRF não é garantia de segurança global.
 - Atualizar o README, changelog e documentação de entrega. Não incluir cópias de bases de dados, cookies, tokens, credenciais privadas ou resultados contendo dados reais.
 - Recolher os resultados finais de Postman, JMeter, ZAP, JaCoCo e SonarQube. A aprovação dos testes atuais não certifica ausência de outros defeitos.
+
+## Segurança na criação de estudantes
+
+Endpoint: POST /api/students
+
+Autorização: ROLE_TEACHER
+
+Proteção CSRF: obrigatória.
+
+Resposta de sucesso: HTTP 201 Created.
+
+A resposta mantém os campos anteriores do estudante
+e inclui adicionalmente o campo initialPassword.
+
+Este campo contém uma palavra-passe individual
+de 32 caracteres, gerada criptograficamente.
+
+A resposta inclui o cabeçalho:
+
+Cache-Control: no-store
+
+A palavra-passe é armazenada na base de dados
+através de hash.
+
+Os endpoints de consulta e atualização de estudantes
+não devolvem initialPassword nem passwordHash.
+
+A credencial é disponibilizada apenas na resposta
+de criação da conta.
+
+Limitações atuais:
+
+- Não existe recuperação de palavras-passe.
+- Não existe alteração obrigatória no primeiro login.
+- As contas antigas não abrangidas pela atualização
+  das contas demo necessitam de uma migração separada.

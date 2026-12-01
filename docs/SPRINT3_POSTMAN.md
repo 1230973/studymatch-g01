@@ -174,3 +174,64 @@ preservação do histórico de gerações.
 Os tempos de resposta registados correspondem a
 testes funcionais locais e não substituem os testes
 de desempenho e carga realizados através do JMeter.
+
+## Validação de regressão após as melhorias de segurança
+
+Data: 01/12/2026
+Branch: integration/25-group-formation
+
+Após as alterações ao mecanismo de criação de contas
+e configuração das credenciais de demonstração,
+a coleção Postman foi novamente executada com Newman.
+
+| Métrica | Resultado |
+|---|---:|
+| Iterações | 1 |
+| Pedidos executados | 25 |
+| Scripts de teste | 25 |
+| Scripts de pré-pedido | 2 |
+| Asserções aprovadas | 56 |
+| Falhas | 0 |
+| Tempo total | 2,9 s |
+| Tempo médio de resposta | 37 ms |
+| Tempo mínimo | 3 ms |
+| Tempo máximo | 229 ms |
+| Desvio-padrão | 50 ms |
+
+A execução confirmou:
+
+- Autenticação com as novas credenciais do professor.
+- Proteção CSRF e manutenção da sessão.
+- Consulta dos estudantes e classificações existentes.
+- Rejeição de classificações duplicadas.
+- Consulta do perfil de competências.
+- Validação de pedidos inválidos.
+- Formação automática de dois grupos de quatro e cinco alunos.
+- Inclusão de todos os estudantes elegíveis exatamente uma vez.
+- Persistência da geração com ID 11.
+- Preservação do histórico de gerações.
+- Invalidação da sessão após logout.
+
+A execução reutilizou os estudantes e o contexto
+reservados pelas execuções anteriores.
+
+Uma tentativa anterior falhou com ECONNREFUSED
+porque o backend se encontrava desligado.
+Após o arranque do servidor, a coleção foi executada
+com sucesso, sem necessidade de modificar os testes.
+
+### Resultados acumulados das execuções bem-sucedidas
+
+| Métrica | Total |
+|---|---:|
+| Execuções bem-sucedidas | 3 |
+| Pedidos executados | 86 |
+| Asserções aprovadas | 190 |
+| Falhas nestas execuções | 0 |
+
+Evidência:
+docs/evidence/postman/after-security-fixes.txt
+
+Os resultados dos tempos de resposta não substituem
+os ensaios de carga realizados com JMeter.
+

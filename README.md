@@ -472,3 +472,94 @@ Os resultados finais de Postman, JMeter, OWASP ZAP,
 JaCoCo e SonarQube serão acrescentados à documentação
 de qualidade após a respetiva execução.
 
+## Configuração das credenciais de demonstração — Sprint 3
+
+As credenciais das contas de demonstração são configuradas
+através de variáveis de ambiente e não estão armazenadas
+diretamente no código-fonte.
+
+### Variáveis de ambiente
+
+| Variável | Conta |
+|---|---|
+| STUDYMATCH_DEMO_TEACHER_PASSWORD | professor |
+| STUDYMATCH_DEMO_STUDENT1_PASSWORD | 2026001 |
+| STUDYMATCH_DEMO_STUDENT2_PASSWORD | 2026002 |
+| STUDYMATCH_DEMO_RESET_CREDENTIALS | Substituição explícita das credenciais demo existentes |
+
+As palavras-passe demo devem ter pelo menos 8 caracteres
+e não podem exceder 72 bytes em UTF-8.
+
+Recomenda-se utilizar palavras-passe fortes e manter
+a credencial do professor diferente das dos alunos.
+
+### Configuração em PowerShell
+
+```powershell
+function Read-Secret([string]$message) {
+    $secret = Read-Host $message -AsSecureString
+    return [System.Net.NetworkCredential]::new("", $secret).Password
+}
+
+$env:STUDYMATCH_DEMO_TEACHER_PASSWORD = Read-Secret "Professor"
+$env:STUDYMATCH_DEMO_STUDENT1_PASSWORD = Read-Secret "Aluno 2026001"
+$env:STUDYMATCH_DEMO_STUDENT2_PASSWORD = Read-Secret "Aluno 2026002"
+```
+
+Para substituir as credenciais das três contas demo
+já existentes, configurar explicitamente:
+
+```powershell
+$env:STUDYMATCH_DEMO_RESET_CREDENTIALS = "true"
+```
+
+Esta opção deve ser utilizada apenas quando se pretende
+substituir as credenciais existentes.
+
+Nos arranques normais, remover essa variável:
+
+```powershell
+Remove-Item Env:STUDYMATCH_DEMO_RESET_CREDENTIALS -ErrorAction SilentlyContinue
+```
+
+### Iniciar a aplicação
+
+Na raiz do repositório, iniciar a base de dados:
+
+```powershell
+docker compose -f backend/compose.yaml up -d
+```
+
+No mesmo terminal onde foram configuradas as credenciais:
+
+```powershell
+mvn -f backend/pom.xml spring-boot:run "-Dspring-boot.run.profiles=demo" "-Dspring-boot.run.arguments=--server.address=127.0.0.1"
+```
+
+Num segundo terminal:
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Frontend: http://localhost:5173
+
+Backend: http://localhost:8080
+
+### Criação de novas contas
+
+Cada novo estudante recebe uma palavra-passe individual
+de 32 caracteres, gerada através de SecureRandom.
+
+A palavra-passe é apresentada ao professor no momento
+do registo e não volta a ser disponibilizada nas consultas.
+
+O professor deve entregar a credencial ao estudante
+através de um meio seguro.
+
+As credenciais não devem ser incluídas em commits,
+capturas de ecrã, relatórios ou ficheiros Postman.
+
+O perfil demo destina-se exclusivamente à execução local.
