@@ -234,4 +234,3 @@ docs/evidence/postman/after-security-fixes.txt
 
 Os resultados dos tempos de resposta não substituem
 os ensaios de carga realizados com JMeter.
-
