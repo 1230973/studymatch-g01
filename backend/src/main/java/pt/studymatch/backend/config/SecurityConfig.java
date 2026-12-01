@@ -70,6 +70,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/health", "/api/auth/login").permitAll()
                 .requestMatchers("/api/auth/logout", "/api/auth/me").authenticated()
+                .requestMatchers("/api/me/groups").hasRole("STUDENT")
 
                 // Endpoints exclusivos de PROFESSOR (ROLE_TEACHER)
                 .requestMatchers("/api/grouping-contexts/**").hasRole("TEACHER")
