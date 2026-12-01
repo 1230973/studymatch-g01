@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.CacheControl;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -33,15 +36,31 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
     private final UserAccountRepository userAccounts;
+    private final CsrfTokenRepository csrfTokenRepository;
 
-    public AuthController(
-            AuthenticationManager authenticationManager,
-            SecurityContextRepository securityContextRepository,
-            UserAccountRepository userAccounts) {
-        this.authenticationManager = authenticationManager;
-        this.securityContextRepository = securityContextRepository;
-        this.userAccounts = userAccounts;
-    }
+   public AuthController(
+        AuthenticationManager authenticationManager,
+        SecurityContextRepository securityContextRepository,
+        UserAccountRepository userAccounts,
+        CsrfTokenRepository csrfTokenRepository) {
+
+    this.authenticationManager = authenticationManager;
+    this.securityContextRepository = securityContextRepository;
+    this.userAccounts = userAccounts;
+    this.csrfTokenRepository = csrfTokenRepository;
+}
+@GetMapping("/csrf")
+public ResponseEntity<Map<String, String>> csrf(
+        CsrfToken token) {
+
+    return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore())
+            .body(Map.of(
+                    "headerName", token.getHeaderName(),
+                    "parameterName", token.getParameterName(),
+                    "token", token.getToken()
+            ));
+}
 
     @PostMapping("/login")
     public AuthUserResponse login(
@@ -53,7 +72,17 @@ public class AuthController {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.username(), request.password())
             );
+            
+                if (httpRequest.getSession(false) != null) {
+                httpRequest.changeSessionId();
+                }
 
+            csrfTokenRepository.saveToken(
+                 null,
+                httpRequest,
+                httpResponse
+                );
+        
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(authentication);
             SecurityContextHolder.setContext(context);

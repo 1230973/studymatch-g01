@@ -1,5 +1,7 @@
 package pt.studymatch.backend;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,7 +57,7 @@ class StudyMatchApiIntegrationTest {
                 {"studentNumber":"2026001","name":"Ana Exemplo",
                  "institutionalEmail":"ana@example.org","enrolledYear":1,"degreeCourseCode":"EI"}
                 """;
-        mvc.perform(post("/api/students").contentType(MediaType.APPLICATION_JSON).content(student))
+        mvc.perform(post("/api/students").with(csrf().asHeader()).contentType(MediaType.APPLICATION_JSON).content(student))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.degreeCourseCode").value("EI"));
         mvc.perform(get("/api/students"))
@@ -74,9 +76,9 @@ class StudyMatchApiIntegrationTest {
                 {"studentNumber":"2026001","name":"Ana Exemplo",
                  "institutionalEmail":"ana@example.org","enrolledYear":1,"degreeCourseCode":"EI"}
                 """;
-        mvc.perform(post("/api/students").contentType(MediaType.APPLICATION_JSON).content(student))
+        mvc.perform(post("/api/students").with(csrf().asHeader()).contentType(MediaType.APPLICATION_JSON).content(student))
                 .andExpect(status().isCreated());
-        mvc.perform(post("/api/students").contentType(MediaType.APPLICATION_JSON).content(student))
+        mvc.perform(post("/api/students").with(csrf().asHeader()).contentType(MediaType.APPLICATION_JSON).content(student))
                 .andExpect(status().isConflict());
     }
 
@@ -86,14 +88,14 @@ class StudyMatchApiIntegrationTest {
                 {"studentNumber":"2026001","name":"Ana Exemplo",
                  "institutionalEmail":"invalido","enrolledYear":0,"degreeCourseCode":"EI"}
                 """;
-        mvc.perform(post("/api/students").contentType(MediaType.APPLICATION_JSON).content(invalid))
+        mvc.perform(post("/api/students").with(csrf().asHeader()).contentType(MediaType.APPLICATION_JSON).content(invalid))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields.enrolledYear").exists());
         String noCourse = """
                 {"studentNumber":"2026001","name":"Ana Exemplo",
                  "institutionalEmail":"ana@example.org","enrolledYear":1,"degreeCourseCode":"NAO_EXISTE"}
                 """;
-        mvc.perform(post("/api/students").contentType(MediaType.APPLICATION_JSON).content(noCourse))
+        mvc.perform(post("/api/students").with(csrf().asHeader()).contentType(MediaType.APPLICATION_JSON).content(noCourse))
                 .andExpect(status().isNotFound());
     }
 
@@ -116,7 +118,7 @@ class StudyMatchApiIntegrationTest {
         mvc.perform(get("/api/students"))
                 .andExpect(status().isForbidden());
 
-        mvc.perform(post("/api/degree-courses")
+        mvc.perform(post("/api/degree-courses").with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"EI\",\"name\":\"Engenharia Informatica\",\"totalCredits\":180}"))
                 .andExpect(status().isForbidden());
@@ -139,7 +141,7 @@ class StudyMatchApiIntegrationTest {
                 null
         ));
 
-        MvcResult loginResult = mvc.perform(post("/api/auth/login")
+        MvcResult loginResult = mvc.perform(post("/api/auth/login").with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"professor\",\"password\":\"prof123\"}"))
                 .andExpect(status().isOk())
@@ -153,7 +155,7 @@ class StudyMatchApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("professor"));
 
-        mvc.perform(post("/api/auth/logout").session(session))
+        mvc.perform(post("/api/auth/logout").session(session).with(csrf().asHeader()))
                 .andExpect(status().isOk());
 
         mvc.perform(get("/api/auth/me").session(session))
@@ -161,7 +163,7 @@ class StudyMatchApiIntegrationTest {
     }
 
     private void createCourse() throws Exception {
-        mvc.perform(post("/api/degree-courses")
+        mvc.perform(post("/api/degree-courses").with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"code":"EI","name":"Engenharia Informatica","totalCredits":180}

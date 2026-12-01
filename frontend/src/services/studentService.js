@@ -1,3 +1,5 @@
+import { getCsrfHeaders } from './csrfService'
+
 const BASE_URL = 'http://localhost:8080/api'
 const STUDENTS_URL = `${BASE_URL}/students`
 
@@ -7,9 +9,10 @@ async function apiFetch(url, options = {}) {
     ...options,
     credentials: 'include',
     headers: {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(options.headers || {}),
-    },
+  ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+  ...(options.headers || {}),
+  ...(await getCsrfHeaders(options)),
+},
   })
   return handleResponse(response)
 }

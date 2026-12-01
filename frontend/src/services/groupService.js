@@ -1,3 +1,4 @@
+import { getCsrfHeaders } from './csrfService'
 const BASE_URL = 'http://localhost:8080/api'
 const CONTEXTS_URL = `${BASE_URL}/grouping-contexts`
 
@@ -6,9 +7,10 @@ async function apiFetch(url, options = {}) {
     ...options,
     credentials: 'include',
     headers: {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(options.headers || {}),
-    },
+  ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+  ...(options.headers || {}),
+  ...(await getCsrfHeaders(options)),
+},
   })
 
   if (!response.ok) {

@@ -1,6 +1,8 @@
 
 package pt.studymatch.backend;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.ArrayList;
@@ -70,7 +72,7 @@ class AutomaticGroupGenerationApiTest {
         Fixture fixture = createFixture(9);
 
         String response = mvc.perform(
-                post(url(fixture.contextId()))
+                post(url(fixture.contextId())).with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(REQUEST))
                 .andExpect(status().isCreated())
@@ -125,7 +127,7 @@ class AutomaticGroupGenerationApiTest {
         Fixture fixture = createFixture(4);
 
         String firstResponse = mvc.perform(
-                post(url(fixture.contextId()))
+                post(url(fixture.contextId())).with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(REQUEST))
                 .andExpect(status().isCreated())
@@ -140,7 +142,7 @@ class AutomaticGroupGenerationApiTest {
                 );
 
         String secondResponse = mvc.perform(
-                post(url(fixture.contextId()))
+                post(url(fixture.contextId())).with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(REQUEST))
                 .andExpect(status().isCreated())
@@ -172,7 +174,7 @@ class AutomaticGroupGenerationApiTest {
 
         Fixture fixture = createFixture(6);
 
-        mvc.perform(post(url(fixture.contextId()))
+        mvc.perform(post(url(fixture.contextId())).with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(REQUEST))
                 .andExpect(status().isBadRequest());
@@ -187,7 +189,7 @@ class AutomaticGroupGenerationApiTest {
 
         Fixture fixture = createFixture(4);
 
-        mvc.perform(post(url(fixture.contextId()))
+        mvc.perform(post(url(fixture.contextId())).with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
@@ -204,7 +206,7 @@ class AutomaticGroupGenerationApiTest {
     @Test
     void shouldRejectMissingContext() throws Exception {
 
-        mvc.perform(post(url(Long.MAX_VALUE))
+        mvc.perform(post(url(Long.MAX_VALUE)).with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(REQUEST))
                 .andExpect(status().isNotFound());

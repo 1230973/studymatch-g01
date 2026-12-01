@@ -15,6 +15,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -29,7 +30,7 @@ class GroupFormationContextApiTest {
     @Test
     void createsAndListsContexts() throws Exception {
 
-        mvc.perform(post("/api/grouping-contexts")
+        mvc.perform(post("/api/grouping-contexts").with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
@@ -51,7 +52,7 @@ class GroupFormationContextApiTest {
     @Test
     void rejectsContextWithoutName() throws Exception {
 
-        mvc.perform(post("/api/grouping-contexts")
+        mvc.perform(post("/api/grouping-contexts").with(csrf().asHeader())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {

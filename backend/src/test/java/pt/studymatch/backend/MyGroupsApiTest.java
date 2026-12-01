@@ -37,6 +37,7 @@ import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 @SpringBootTest(classes = StudyMatchApplication.class)
 @AutoConfigureMockMvc
@@ -75,7 +76,7 @@ class MyGroupsApiTest {
         createFixture(true);
 
         MvcResult login = mvc.perform(
-                post("/api/auth/login")
+                post("/api/auth/login").with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -176,7 +177,7 @@ class MyGroupsApiTest {
         mvc.perform(get("/api/grouping-contexts"))
                 .andExpect(status().isForbidden());
 
-        mvc.perform(post("/api/grouping-contexts")
+        mvc.perform(post("/api/grouping-contexts").with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -185,7 +186,7 @@ class MyGroupsApiTest {
                                 """))
                 .andExpect(status().isForbidden());
 
-        mvc.perform(put(baseUrl + "/participants")
+        mvc.perform(put(baseUrl + "/participants").with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -194,7 +195,7 @@ class MyGroupsApiTest {
                                 """))
                 .andExpect(status().isForbidden());
 
-        mvc.perform(post(baseUrl + "/generations")
+        mvc.perform(post(baseUrl + "/generations").with(csrf().asHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
