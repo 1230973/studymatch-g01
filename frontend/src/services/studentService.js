@@ -104,6 +104,22 @@ export async function createAcademicRecord(studentNumber, record) {
   )
 }
 
+
+export async function updateAcademicRecord(
+  studentNumber,
+  recordId,
+  record
+) {
+  return apiFetch(
+    `${STUDENTS_URL}/${encodeURIComponent(studentNumber)}/academic-records/${recordId}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(record),
+    }
+  )
+}
+
+
 // Consultar perfil de competências calculado do estudante
 export async function getStudentProfile(studentNumber) {
   return apiFetch(

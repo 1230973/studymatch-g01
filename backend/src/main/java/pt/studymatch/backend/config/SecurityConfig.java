@@ -82,13 +82,31 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/logout", "/api/auth/me").authenticated()
                 .requestMatchers("/api/me/groups").hasRole("STUDENT")
 
+                
+            
                 // Endpoints exclusivos de PROFESSOR (ROLE_TEACHER)
-                .requestMatchers("/api/grouping-contexts/**").hasRole("TEACHER")
-                .requestMatchers("/api/degree-courses/**").hasRole("TEACHER")
-                .requestMatchers(HttpMethod.GET, "/api/students").hasRole("TEACHER")
-                .requestMatchers(HttpMethod.POST, "/api/students").hasRole("TEACHER")
-                .requestMatchers(HttpMethod.PUT, "/api/students/*").hasRole("TEACHER")
-                .requestMatchers(HttpMethod.POST, "/api/students/*/academic-records").hasRole("TEACHER")
+
+                .requestMatchers("/api/grouping-contexts/**")
+                    .hasRole("TEACHER")
+
+                .requestMatchers("/api/degree-courses/**")
+                    .hasRole("TEACHER")
+
+                .requestMatchers(HttpMethod.GET, "/api/students")
+                    .hasRole("TEACHER")
+
+                .requestMatchers(HttpMethod.POST, "/api/students")
+                    .hasRole("TEACHER")
+
+                .requestMatchers(HttpMethod.PUT, "/api/students/*")
+                    .hasRole("TEACHER")
+
+                .requestMatchers(HttpMethod.POST, "/api/students/*/academic-records")
+                    .hasRole("TEACHER")
+
+                .requestMatchers(HttpMethod.PUT, "/api/students/*/academic-records/**")
+                    .hasRole("TEACHER")
+
 
                 // Endpoints partilhados (com verificacao de titularidade via AccessControlService para ALUNO)
                 .requestMatchers(HttpMethod.GET, "/api/students/*").hasAnyRole("TEACHER", "STUDENT")

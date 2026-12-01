@@ -10,6 +10,7 @@ import {
   getCourseUnits,
   getAcademicRecords,
   createAcademicRecord,
+  updateAcademicRecord,
   getStudentProfile,
   getColdStartQuestions,
   getColdStartAnswers,
@@ -294,37 +295,125 @@ function App() {
     }))
   }
 
+  
   async function handleAddGrade(event) {
     event.preventDefault()
+
     if (!selectedStudent) return
 
     setSavingGrade(true)
     setDetailsError('')
     setDetailsSuccess('')
 
+    const studentNumber = selectedStudent.studentNumber
+
+    const payload = {
+      courseUnitCode: gradeForm.courseUnitCode.trim().toUpperCase(),
+      grade: Number(gradeForm.grade),
+      academicYear: gradeForm.academicYear.trim(),
+      semester: Number(gradeForm.semester),
+    }
+
+    let replaced = false
+
     try {
-      await createAcademicRecord(selectedStudent.studentNumber, {
-        courseUnitCode: gradeForm.courseUnitCode,
-        grade: Number(gradeForm.grade),
-        academicYear: gradeForm.academicYear,
-        semester: Number(gradeForm.semester),
-      })
+      try {
+        await createAcademicRecord(
+          studentNumber,
+          payload
+        )
+      } catch (err) {
+        if (err.status !== 409) {
+          throw err
+        }
+
+        const latestRecords =
+          await getAcademicRecords(studentNumber)
+
+        setAcademicRecords(latestRecords)
+
+        const existingRecord = latestRecords.find(
+          (record) =>
+            record.courseUnitCode.toUpperCase() ===
+              payload.courseUnitCode &&
+            record.academicYear === payload.academicYear
+        )
+
+        if (!existingRecord) {
+          throw err
+        }
+
+        if (
+          Number(existingRecord.grade) === payload.grade &&
+          Number(existingRecord.semester) === payload.semester
+        ) {
+          setDetailsSuccess(
+            'Esta classificação já se encontra registada. ' +
+            'Não foi criado nenhum duplicado.'
+          )
+
+          return
+        }
+
+        const confirmed = window.confirm(
+          `CLASSIFICAÇÃO JÁ EXISTENTE\n\n` +
+          `Unidade curricular: ${existingRecord.courseUnitName}\n` +
+          `Ano letivo: ${existingRecord.academicYear}\n\n` +
+          `Nota atual: ${existingRecord.grade} valores\n` +
+          `Semestre atual: ${existingRecord.semester}\n\n` +
+          `Nova nota: ${payload.grade} valores\n` +
+          `Novo semestre: ${payload.semester}\n\n` +
+          `Deseja substituir a classificação existente?`
+        )
+
+        if (!confirmed) {
+          setDetailsSuccess(
+            'Operação cancelada. A classificação anterior foi mantida.'
+          )
+
+          return
+        }
+
+        await updateAcademicRecord(
+          studentNumber,
+          existingRecord.id,
+          {
+            grade: payload.grade,
+            semester: payload.semester,
+            expectedGrade: existingRecord.grade,
+            expectedSemester: existingRecord.semester,
+          }
+        )
+
+        replaced = true
+      }
 
       const [recordsData, profileData] = await Promise.all([
-        getAcademicRecords(selectedStudent.studentNumber),
-        getStudentProfile(selectedStudent.studentNumber),
+        getAcademicRecords(studentNumber),
+        getStudentProfile(studentNumber),
       ])
 
       setAcademicRecords(recordsData)
       setProfile(profileData)
-      setGradeForm((prev) => ({ ...prev, grade: '' }))
-      setDetailsSuccess('Classificação registada e perfil atualizado!')
+
+      setGradeForm((prev) => ({
+        ...prev,
+        grade: '',
+      }))
+
+      setDetailsSuccess(
+        replaced
+          ? 'Classificação substituída e perfil atualizado!'
+          : 'Classificação registada e perfil atualizado!'
+      )
     } catch (err) {
       setDetailsError(err.message)
     } finally {
       setSavingGrade(false)
     }
   }
+
+
 
   function handleRatingChange(competencyCode, value) {
     setColdStartRatings((prev) => ({
