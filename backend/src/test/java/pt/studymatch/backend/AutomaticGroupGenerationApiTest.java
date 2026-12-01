@@ -32,11 +32,12 @@ import pt.studymatch.backend.repository.StudentRepository;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
+import org.springframework.security.test.context.support.WithMockUser;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
+@WithMockUser(username = "professor", roles = "TEACHER")
 class AutomaticGroupGenerationApiTest {
 
     @Autowired
