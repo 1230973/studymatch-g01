@@ -1,0 +1,1484 @@
+{
+  "info": {
+    "name": "StudyMatch - Sprint 3 - Issue 30",
+    "description": "Fluxo integrado de professor, dados fictícios reservados PM30, nove participantes, geração 4+5. Executar a coleção inteira no Runner (1 iteração). Reutiliza estudantes, classificação e contexto; cria uma geração por execução bem-sucedida. Não exportar valores locais de credenciais ou cookies.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "01 - Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/health",
+        "description": "Inicializa os dados fictícios da execução."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const students = Array.from({length: 9}, (_, i) => {",
+              "    const n = String(i + 1).padStart(2, '0');",
+              "    return {studentNumber: 'PM30-' + n, name: 'Postman Teste ' + n,",
+              "      institutionalEmail: 'pm30-' + n + '@example.org', enrolledYear: 1, degreeCourseCode: 'EI'};",
+              "  });",
+              "  setVar('fixtures', students);",
+              "  pm.variables.set('contextName', 'PM30 - Contexto de integracao');",
+              "  pm.variables.set('contextDescription', 'Dados ficticios reservados a Issue 30');",
+              "  pm.variables.set('studentNumber', students[0].studentNumber);",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "02 - CSRF antes do login",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/csrf",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const data = pm.response.json();",
+              "  check('Token CSRF e cabeçalho válidos', () => {",
+              "    pm.expect(data.headerName).to.eql('X-CSRF-TOKEN');",
+              "    pm.expect(data.token).to.be.a('string').and.not.empty;",
+              "  });",
+              "  pm.variables.set('csrfToken', data.token);",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "03 - Login professor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginPayload}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  const username = pm.environment.get('teacherUsername');",
+              "  const password = pm.environment.get('teacherPassword');",
+              "  if (!username || !password) { pm.execution.setNextRequest(null); throw new Error('Preenche teacherUsername e teacherPassword no ambiente local.'); }",
+              "  pm.variables.set('loginPayload', JSON.stringify({username, password}));",
+              "})();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const data = pm.response.json();",
+              "  check('Professor autenticado', () => {",
+              "    pm.expect(data.role).to.eql('ROLE_TEACHER');",
+              "    pm.expect(data.username.toLowerCase()).to.eql(pm.environment.get('teacherUsername').toLowerCase());",
+              "  });",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "04 - CSRF apos login",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/csrf",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const data = pm.response.json();",
+              "  check('Token CSRF e cabeçalho válidos', () => {",
+              "    pm.expect(data.headerName).to.eql('X-CSRF-TOKEN');",
+              "    pm.expect(data.token).to.be.a('string').and.not.empty;",
+              "  });",
+              "  pm.variables.set('csrfToken', data.token);",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "05 - Verificar sessao",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/me",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  check('Sessão do professor', () => pm.expect(pm.response.json().role).to.eql('ROLE_TEACHER'));",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "06 - Confirmar curso EI",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/degree-courses",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  check('Curso EI existe (perfil demo)', () => pm.expect(pm.response.json().some(x => x.code === 'EI')).to.be.true);",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "07 - Confirmar UC PROG",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/course-units",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  check('UC PROG existe (perfil demo)', () => pm.expect(pm.response.json().some(x => x.code === 'PROG')).to.be.true);",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "08 - Identificar estudantes em falta",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const all = pm.response.json();",
+              "  const fixtures = getVar('fixtures');",
+              "  check('Lista de estudantes e identidade dos dados reservados', () => {",
+              "    pm.expect(all).to.be.an('array');",
+              "    fixtures.forEach(f => {",
+              "      const found = all.filter(s => s.studentNumber.toUpperCase() === f.studentNumber);",
+              "      pm.expect(found.length).to.be.at.most(1);",
+              "      if (found.length) {",
+              "        pm.expect(found[0].institutionalEmail).to.eql(f.institutionalEmail);",
+              "        pm.expect(found[0].degreeCourseCode).to.eql(f.degreeCourseCode);",
+              "        pm.expect(found[0].name).to.eql(f.name);",
+              "      }",
+              "    });",
+              "  });",
+              "  const missing = fixtures.filter(f => !all.some(s => s.studentNumber.toUpperCase() === f.studentNumber));",
+              "  setVar('missingStudents', missing);",
+              "  if (!missing.length) next('10 - Consultar estudante persistido');",
+              "  else pm.variables.set('studentPayload', JSON.stringify(missing[0]));",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "09 - Criar estudante em falta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{{studentPayload}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(201);",
+              "  const missing = getVar('missingStudents');",
+              "  const expected = missing.shift();",
+              "  const data = pm.response.json();",
+              "  check('Estudante criado com os dados esperados', () => {",
+              "    pm.expect(data.studentNumber).to.eql(expected.studentNumber);",
+              "    pm.expect(data.institutionalEmail).to.eql(expected.institutionalEmail);",
+              "    pm.expect(data.degreeCourseCode).to.eql('EI');",
+              "    pm.expect(pm.response.headers.get('Location')).to.include(expected.studentNumber);",
+              "  });",
+              "  setVar('missingStudents', missing);",
+              "  if (missing.length) {",
+              "    pm.variables.set('studentPayload', JSON.stringify(missing[0]));",
+              "    next('09 - Criar estudante em falta');",
+              "  }",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "10 - Consultar estudante persistido",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students/{{studentNumber}}",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const data = pm.response.json();",
+              "  const expected = getVar('fixtures')[0];",
+              "  check('Estudante consultado com dados consistentes', () => {",
+              "    ['studentNumber','name','institutionalEmail','degreeCourseCode','enrolledYear'].forEach(k => pm.expect(data[k]).to.eql(expected[k]));",
+              "  });",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "11 - Consultar historico academico",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students/{{studentNumber}}/academic-records",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const all = pm.response.json();",
+              "  check('Histórico reservado sem alterações inesperadas', () => {",
+              "    pm.expect(all).to.be.an('array');",
+              "    pm.expect(all.length).to.be.at.most(1);",
+              "    if (all.length) {",
+              "      pm.expect(all[0].courseUnitCode).to.eql('PROG');",
+              "      pm.expect(all[0].academicYear).to.eql('2025/2026');",
+              "      pm.expect(all[0].semester).to.eql(1);",
+              "      pm.expect(all[0].grade).to.eql(16);",
+              "    }",
+              "  });",
+              "  if (all.length) { pm.variables.set('recordId', String(all[0].id)); next('13 - Rejeitar classificacao duplicada'); }",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "12 - Criar classificacao",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students/{{studentNumber}}/academic-records",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courseUnitCode\": \"PROG\",\n  \"grade\": 16,\n  \"academicYear\": \"2025/2026\",\n  \"semester\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(201);",
+              "  const data = pm.response.json();",
+              "  check('Classificação criada corretamente', () => {",
+              "    pm.expect(data.id).to.be.a('number');",
+              "    pm.expect(data.courseUnitCode).to.eql('PROG');",
+              "    pm.expect(data.grade).to.eql(16);",
+              "    pm.expect(data.academicYear).to.eql('2025/2026');",
+              "    pm.expect(data.semester).to.eql(1);",
+              "  });",
+              "  pm.variables.set('recordId', String(data.id));",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "13 - Rejeitar classificacao duplicada",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students/{{studentNumber}}/academic-records",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courseUnitCode\": \"PROG\",\n  \"grade\": 16,\n  \"academicYear\": \"2025/2026\",\n  \"semester\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(409);",
+              "  check('Mensagem de duplicação esperada', () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.status).to.eql(409);",
+              "    pm.expect(data.error).to.include('ja possui uma classificacao');",
+              "  });",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "14 - Confirmar nota sem duplicados",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students/{{studentNumber}}/academic-records",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const all = pm.response.json();",
+              "  check('Uma única nota, mesmo ID e nota original', () => {",
+              "    pm.expect(all).to.have.lengthOf(1);",
+              "    pm.expect(String(all[0].id)).to.eql(pm.variables.get('recordId'));",
+              "    pm.expect(all[0].grade).to.eql(16);",
+              "  });",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "15 - Consultar perfil de competencias",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/students/{{studentNumber}}/profile",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const data = pm.response.json();",
+              "  check('Perfil académico: 16 x 5 = 80, uma evidência', () => {",
+              "    pm.expect(data.studentNumber).to.eql(pm.variables.get('studentNumber'));",
+              "    const p = data.competencies.find(x => x.code === 'PROGRAMMING');",
+              "    pm.expect(p).to.be.an('object');",
+              "    pm.expect(p.score).to.eql(80);",
+              "    pm.expect(p.evidenceCount).to.eql(1);",
+              "    pm.expect(p.source).to.eql('ACADEMIC');",
+              "  });",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "16 - Rejeitar contexto invalido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/grouping-contexts",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\",\n  \"description\": \"Teste invalido\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(400);",
+              "  check('Erro de validação do nome', () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.status).to.eql(400);",
+              "    pm.expect(data.fields.name).to.be.a('string').and.not.empty;",
+              "  });",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "17 - Procurar contexto reservado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/grouping-contexts",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const data = pm.response.json();",
+              "  const found = data.filter(x => x.name === pm.variables.get('contextName'));",
+              "  check('Contexto reservado sem duplicados ou colisões', () => {",
+              "    pm.expect(found.length).to.be.at.most(1);",
+              "    if (found.length) pm.expect(found[0].description).to.eql(pm.variables.get('contextDescription'));",
+              "  });",
+              "  if (found.length) {",
+              "    pm.variables.set('contextId', String(found[0].id));",
+              "    next('19 - Consultar contexto persistido');",
+              "  }",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "18 - Criar contexto valido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/grouping-contexts",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{contextName}}\",\n  \"description\": \"{{contextDescription}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(201);",
+              "  const data = pm.response.json();",
+              "  check('Contexto criado e Location devolvido', () => {",
+              "    pm.expect(data.id).to.be.a('number');",
+              "    pm.expect(data.name).to.eql(pm.variables.get('contextName'));",
+              "    pm.expect(data.description).to.eql(pm.variables.get('contextDescription'));",
+              "    pm.expect(pm.response.headers.get('Location')).to.include('/grouping-contexts/' + data.id);",
+              "  });",
+              "  pm.variables.set('contextId', String(data.id));",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "19 - Consultar contexto persistido",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/grouping-contexts/{{contextId}}",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const data = pm.response.json();",
+              "  check('Contexto persistido com ID, nome e descrição', () => {",
+              "    pm.expect(String(data.id)).to.eql(pm.variables.get('contextId'));",
+              "    pm.expect(data.name).to.eql(pm.variables.get('contextName'));",
+              "    pm.expect(data.description).to.eql(pm.variables.get('contextDescription'));",
+              "  });",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "20 - Definir participantes",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/grouping-contexts/{{contextId}}/participants",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{{participantsPayload}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  pm.variables.set('participantsPayload', JSON.stringify({studentNumbers: JSON.parse(pm.variables.get('fixtures')).map(x => x.studentNumber)}));",
+              "})();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  check('Os nove estudantes elegíveis são exatamente os previstos', () => {",
+              "    const all = pm.response.json();",
+              "    const expected = getVar('fixtures').map(x => x.studentNumber).sort();",
+              "    pm.expect(all.map(x => x.studentNumber).sort()).to.deep.eql(expected);",
+              "  });",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "21 - Consultar participantes persistidos",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/grouping-contexts/{{contextId}}/participants",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  check('Os nove estudantes elegíveis são exatamente os previstos', () => {",
+              "    const all = pm.response.json();",
+              "    const expected = getVar('fixtures').map(x => x.studentNumber).sort();",
+              "    pm.expect(all.map(x => x.studentNumber).sort()).to.deep.eql(expected);",
+              "  });",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "22 - Guardar historico inicial",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/grouping-contexts/{{contextId}}/generations",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const history = pm.response.json();",
+              "  check('Histórico inicial válido', () => pm.expect(history).to.be.an('array'));",
+              "  setVar('previousIds', history.map(g => g.id));",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "23 - Rejeitar estrategia invalida",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/grouping-contexts/{{contextId}}/generations",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"strategy\": \"INVALID\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(400);",
+              "  check('Erro de pedido inválido', () => pm.expect(pm.response.json().status).to.eql(400));",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "24 - Gerar grupos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/grouping-contexts/{{contextId}}/generations",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"strategy\": \"BALANCED_COMPETENCIES\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(201);",
+              "  const data = pm.response.json();",
+              "  check('Metadados da geração', () => {",
+              "    pm.expect(data.id).to.be.a('number');",
+              "    pm.expect(String(data.contextId)).to.eql(pm.variables.get('contextId'));",
+              "    pm.expect(data.algorithmVersion).to.eql('1.0');",
+              "    pm.expect(data.strategy).to.eql('BALANCED_COMPETENCIES');",
+              "    pm.expect(data.generatedAt).to.be.a('string').and.not.empty;",
+              "  });",
+              "  check('Dois grupos: quatro e cinco membros', () => {",
+              "    pm.expect(data.groups).to.have.lengthOf(2);",
+              "    pm.expect(data.groups.map(g => g.members.length).sort()).to.deep.eql([4,5]);",
+              "  });",
+              "  check('Todos os elegíveis exatamente uma vez, sem intrusos', () => {",
+              "    const actual = data.groups.flatMap(g => g.members.map(m => m.studentNumber));",
+              "    pm.expect(new Set(actual).size).to.eql(9);",
+              "    pm.expect(actual.sort()).to.deep.eql(getVar('fixtures').map(f => f.studentNumber).sort());",
+              "  });",
+              "  check('Equilíbrio e explicações válidos', () => {",
+              "    data.groups.forEach(g => {",
+              "      pm.expect(g.explanation).to.be.a('string').and.not.empty;",
+              "      if (g.balanceScore !== null) pm.expect(g.balanceScore).to.be.a('number').within(0, 100);",
+              "    });",
+              "    pm.expect(data.groups.some(g => typeof g.balanceScore === 'number')).to.be.true;",
+              "  });",
+              "  check('Nova geração e Location', () => {",
+              "    pm.expect(getVar('previousIds')).not.to.include(data.id);",
+              "    pm.expect(pm.response.headers.get('Location')).to.include('/generations/' + data.id);",
+              "  });",
+              "  pm.variables.set('generationId', String(data.id));",
+              "  setVar('generationSnapshot', data);",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "25 - Consultar geracao persistida",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/grouping-contexts/{{contextId}}/generations/{{generationId}}",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const data = pm.response.json();",
+              "  check('Metadados da geração', () => {",
+              "    pm.expect(data.id).to.be.a('number');",
+              "    pm.expect(String(data.contextId)).to.eql(pm.variables.get('contextId'));",
+              "    pm.expect(data.algorithmVersion).to.eql('1.0');",
+              "    pm.expect(data.strategy).to.eql('BALANCED_COMPETENCIES');",
+              "    pm.expect(data.generatedAt).to.be.a('string').and.not.empty;",
+              "  });",
+              "  check('Dois grupos: quatro e cinco membros', () => {",
+              "    pm.expect(data.groups).to.have.lengthOf(2);",
+              "    pm.expect(data.groups.map(g => g.members.length).sort()).to.deep.eql([4,5]);",
+              "  });",
+              "  check('Todos os elegíveis exatamente uma vez, sem intrusos', () => {",
+              "    const actual = data.groups.flatMap(g => g.members.map(m => m.studentNumber));",
+              "    pm.expect(new Set(actual).size).to.eql(9);",
+              "    pm.expect(actual.sort()).to.deep.eql(getVar('fixtures').map(f => f.studentNumber).sort());",
+              "  });",
+              "  check('Equilíbrio e explicações válidos', () => {",
+              "    data.groups.forEach(g => {",
+              "      pm.expect(g.explanation).to.be.a('string').and.not.empty;",
+              "      if (g.balanceScore !== null) pm.expect(g.balanceScore).to.be.a('number').within(0, 100);",
+              "    });",
+              "    pm.expect(data.groups.some(g => typeof g.balanceScore === 'number')).to.be.true;",
+              "  });",
+              "  check('Resultado persistido igual ao resultado criado', () => {",
+              "    const saved = getVar('generationSnapshot');",
+              "    // PostgreSQL pode arredondar a precisão do Instant para microssegundos.",
+              "    pm.expect(Math.abs(Date.parse(data.generatedAt) - Date.parse(saved.generatedAt))).to.be.at.most(1);",
+              "    const {generatedAt: actualTime, ...actual} = data;",
+              "    const {generatedAt: savedTime, ...expected} = saved;",
+              "    pm.expect(actual).to.deep.eql(expected);",
+              "  });",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "26 - Verificar historico final",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/grouping-contexts/{{contextId}}/generations",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  const history = pm.response.json();",
+              "  const previous = getVar('previousIds');",
+              "  check('Apenas uma nova geração e histórico anterior preservado', () => {",
+              "    pm.expect(history.length).to.eql(previous.length + 1);",
+              "    const ids = history.map(g => g.id);",
+              "    previous.forEach(id => pm.expect(ids).to.include(id));",
+              "    const generated = history.find(g => String(g.id) === pm.variables.get('generationId'));",
+              "    pm.expect(generated).to.be.an('object');",
+              "    pm.expect(generated.groupCount).to.eql(2);",
+              "    pm.expect(String(generated.contextId)).to.eql(pm.variables.get('contextId'));",
+              "    pm.expect(generated.strategy).to.eql('BALANCED_COMPETENCIES');",
+              "  });",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "27 - Logout professor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/logout",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(200);",
+              "  check('Logout confirmado', () => pm.expect(pm.response.json().message).to.be.a('string').and.not.empty);",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "28 - Verificar sessao terminada",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/me",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(function () {",
+              "  function check(name, fn) {",
+              "    let passed = false;",
+              "    pm.test(name, function () { fn(); passed = true; });",
+              "    if (!passed) { pm.execution.setNextRequest(null); throw new Error('Teste falhou: ' + name); }",
+              "  }",
+              "  function status(code) { check('HTTP ' + code, () => pm.response.to.have.status(code)); }",
+              "  function getVar(key) { return JSON.parse(pm.variables.get(key)); }",
+              "  function setVar(key, value) { pm.variables.set(key, JSON.stringify(value)); }",
+              "  function next(name) { pm.execution.setNextRequest(name); }",
+              "",
+              "  status(401);",
+              "  pm.variables.unset('csrfToken'); pm.variables.unset('loginPayload');",
+              "})();"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ]
+}
