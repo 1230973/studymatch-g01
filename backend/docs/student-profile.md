@@ -30,7 +30,10 @@ Exemplo:
 - Nota de Programação: 16
 - Pontuação de PROGRAMMING: 16 × 5 = 80
 
-Quando existem várias classificações associadas à mesma competência, é calculada a média aritmética. Cada registo tem o mesmo peso, incluindo eventuais repetições de unidades curriculares.
+Cada registo válido tem o mesmo peso. Desde o Sprint 3,
+apenas é permitida uma classificação por estudante,
+unidade curricular e ano letivo. Classificações da mesma
+unidade curricular em anos letivos diferentes são permitidas.
 
 Exemplo:
 

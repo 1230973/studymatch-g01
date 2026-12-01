@@ -182,7 +182,7 @@ A interface React permite consultar o histórico de cada estudante e registar um
 | `BD` | Bases de Dados |
 | `ES` | Engenharia de Software |
 
-> Um pedido `POST` de registo académico cria uma nova classificação. Repetir o pedido pode originar mais de um registo; os registos são considerados na média do perfil.
+> Desde o Sprint 3, existe apenas uma classificação por estudante, unidade curricular e ano letivo. Pedidos duplicados são rejeitados com HTTP 409. O professor pode substituir explicitamente uma classificação existente, mediante confirmação na interface.
 
 ### 6.3. Competências e perfil académico — Issue #15
 
@@ -436,3 +436,39 @@ Cada Pull Request deve ser revisto por outro elemento da equipa antes de ser int
 - [Casos de uso](docs/USE_CASES.md)
 - [Modelo de domínio](docs/DOMAIN_MODEL.md)
 - [Arquitetura](docs/architecture.md)
+
+## Sprint 3 — Formação Automática de Grupos
+
+O Sprint 3 introduz a formação automática de grupos académicos,
+utilizando os perfis de competências desenvolvidos no Sprint 2.
+
+### Funcionalidades
+
+- Criação de contextos de formação.
+- Seleção de estudantes elegíveis.
+- Formação automática de grupos de 4 ou 5 estudantes.
+- Equilíbrio dos grupos através das competências conhecidas.
+- Indicadores de equilíbrio e explicações automáticas.
+- Persistência dos grupos e histórico de gerações.
+- Consulta dos próprios grupos pelo estudante.
+- Autenticação e controlo de permissões.
+- Proteção CSRF e renovação da sessão após autenticação.
+- Prevenção de classificações académicas duplicadas.
+- Substituição de classificações mediante confirmação.
+
+### Documentação técnica
+
+- [API REST do Sprint 3](docs/SPRINT3_API.md)
+- [Algoritmo de matching](docs/SPRINT3_MATCHING.md)
+- [Métricas de qualidade](docs/SPRINT3_QUALITY.md)
+
+### Validação
+
+A versão integrada localmente foi validada com 143 testes
+JUnit aprovados, sem falhas nem erros, e com testes manuais
+da aplicação utilizando PostgreSQL.
+
+Os resultados finais de Postman, JMeter, OWASP ZAP,
+JaCoCo e SonarQube serão acrescentados à documentação
+de qualidade após a respetiva execução.
+
