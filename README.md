@@ -190,8 +190,10 @@ Para a coleção Postman, manter o backend demo em execução e seguir [SPRINT3_
 | Problemas reportados pelo SonarQube | 0; classificações A |
 | Quality Gate | Passed |
 | ESLint / npm audit | Sem erros ou avisos ESLint; 0 vulnerabilidades reportadas na auditoria realizada |
+| JMeter (Baseline / Load 25 VU) | 123 req (38,85 req/s, média 24,53 ms, p95 86,60 ms, 0% erros) / 1075 req (205,58 req/s, média 16,59 ms, p95 50,20 ms, 0% erros) |
+| OWASP ZAP 2.16.0 + Teste Manual | 0 alertas High; 5/5 testes manuais de controlo de acesso/CSRF aprovados |
 
-Os resultados são relativos às versões e configurações analisadas; não constituem garantia de ausência de vulnerabilidades. Consultar [SPRINT3_QUALITY.md](docs/SPRINT3_QUALITY.md) e as [evidências](docs/evidence/) para a evolução antes/depois. As medições Newman não substituem JMeter.
+Os resultados são relativos às versões e configurações analisadas; não constituem garantia de ausência de vulnerabilidades. Consultar [SPRINT3_QUALITY.md](docs/SPRINT3_QUALITY.md), [SPRINT3_PERFORMANCE.md](docs/SPRINT3_PERFORMANCE.md), [SPRINT3_SECURITY.md](docs/SPRINT3_SECURITY.md) e as [evidências](docs/evidence/). As medições Newman não substituem JMeter.
 
 ## 8. Limitações e preparação da entrega
 

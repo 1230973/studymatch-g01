@@ -41,8 +41,10 @@ O StudyMatch permite gerir estudantes e o seu histórico académico, calcular pe
 | NCLOC | 3833 |
 | Quality Gate | Passed |
 | Segurança, fiabilidade e manutenibilidade | A; zero problemas reportados |
+| JMeter (Baseline / Load 25 VU) | 38,85 / 205,58 req/s; p95 86,60 / 50,20 ms; 0% erros |
+| OWASP ZAP 2.16.0 + Teste Manual | 0 alertas High; 5/5 testes manuais aprovados |
 
-As métricas correspondem ao ambiente analisado e devem ser confirmadas para a versão efetivamente publicada. Os resultados de JMeter e OWASP ZAP ainda carecem de consolidação com a equipa; as medições Newman não são um ensaio de carga. A ausência de alertas de análise estática não certifica a segurança do produto.
+As métricas correspondem ao ambiente analisado e devem ser confirmadas para a versão efetivamente publicada. Os detalhes de desempenho e segurança constam de `docs/SPRINT3_PERFORMANCE.md` e `docs/SPRINT3_SECURITY.md`. A ausência de alertas de análise estática ou dinâmica não certifica a segurança do produto.
 
 ## Como executar
 

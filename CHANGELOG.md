@@ -38,8 +38,10 @@ Este ficheiro regista a evolução do produto ao longo dos sprints. A versão 1.
 - 10 testes manuais de segurança aprovados.
 - SonarQube: 86,8% de cobertura global, 89,0% de linhas, 76,6% de branches, 0,9% de duplicação; Quality Gate aprovado e zero problemas reportados nas categorias analisadas.
 - Build backend/frontend e ESLint bem-sucedidos; auditoria npm sem vulnerabilidades reportadas na execução realizada.
+- JMeter (05/12/2026): Baseline 123 pedidos (média 24,53 ms, p95 86,60 ms, 38,85 req/s, 0% erros) e Load Test 25 VU com 1075 pedidos (média 16,59 ms, p95 50,20 ms, 205,58 req/s, 0% erros).
+- OWASP ZAP 2.16.0 (05/12/2026): 0 alertas High; 5/5 testes manuais de segurança (autorização, IDOR, CSRF e sessão) aprovados.
 
-As evidências detalhadas constam de `docs/`. Antes da release, confirmar validação a partir de clone limpo, resultados JMeter/ZAP, revisão dos PRs e cenários de demonstração. As credenciais das restantes contas antigas, a recuperação de palavras-passe e o endurecimento para produção são limitações pendentes.
+As evidências detalhadas constam de `docs/`. Antes da release, confirmar validação a partir de clone limpo, revisão dos PRs e cenários de demonstração. As credenciais das restantes contas antigas, a recuperação de palavras-passe e o endurecimento para produção são limitações pendentes.
 
 ## Sprint 2 — Student Profile & Cold Start
 
