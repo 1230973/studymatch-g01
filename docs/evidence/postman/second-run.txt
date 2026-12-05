@@ -1,0 +1,59 @@
+StudyMatch - Sprint 3 - Issue 30
+Data: 01/12/2026
+Ferramenta: Newman | Ambiente: Spring Boot / PostgreSQL local
+Evidência transcrita e condensada do resultado Newman apresentado pelo utilizador.
+Não é uma exportação integral do terminal. Credenciais e tokens não incluídos.
+
+Pedido | HTTP | Tempo | Asserções aprovadas
+01 - Health | 200 | 39 ms | 1
+02 - CSRF antes do login | 200 | 6 ms | 2
+03 - Login professor | 200 | 77 ms | 2
+04 - CSRF apos login | 200 | 4 ms | 2
+05 - Verificar sessao | 200 | 6 ms | 2
+06 - Confirmar curso EI | 200 | 7 ms | 2
+07 - Confirmar UC PROG | 200 | 9 ms | 2
+08 - Identificar estudantes em falta | 200 | 8 ms | 2
+10 - Consultar estudante persistido | 200 | 8 ms | 2
+11 - Consultar historico academico | 200 | 9 ms | 2
+13 - Rejeitar classificacao duplicada | 409 | 13 ms | 2
+14 - Confirmar nota sem duplicados | 200 | 9 ms | 2
+15 - Consultar perfil de competencias | 200 | 11 ms | 2
+16 - Rejeitar contexto invalido | 400 | 4 ms | 2
+17 - Procurar contexto reservado | 200 | 7 ms | 2
+19 - Consultar contexto persistido | 200 | 5 ms | 2
+20 - Definir participantes | 200 | 49 ms | 2
+21 - Consultar participantes persistidos | 200 | 14 ms | 2
+22 - Guardar historico inicial | 200 | 11 ms | 2
+23 - Rejeitar estrategia invalida | 400 | 16 ms | 2
+24 - Gerar grupos | 201 | 89 ms | 6
+25 - Consultar geracao persistida | 200 | 18 ms | 6
+26 - Verificar historico final | 200 | 10 ms | 2
+27 - Logout professor | 200 | 3 ms | 2
+28 - Verificar sessao terminada | 401 | 3 ms | 1
+
+Repetibilidade observada no terminal:
+- Após o pedido 08: Attempting to set next request to 10 - Consultar estudante persistido
+- Após o pedido 11: Attempting to set next request to 13 - Rejeitar classificacao duplicada
+- Após o pedido 17: Attempting to set next request to 19 - Consultar contexto persistido
+- Foram reutilizados os nove estudantes, a classificação e o contexto de teste.
+- A classificação manteve o mesmo ID e nota original (16); uma evidência, pontuação 80.
+- Os nove estudantes elegíveis são exatamente os previstos.
+- Dois grupos de quatro e cinco membros; todos os elegíveis exatamente uma vez, sem intrusos.
+- Equilíbrio e explicações válidos; resultado persistido igual ao resultado criado.
+- Apenas uma nova geração e histórico anterior preservado.
+- Autenticação, CSRF, rejeição de pedidos inválidos e logout validados novamente.
+
+Contexto: 2 | Geração consultada: 9
+
+Resumo final Newman (valores do terminal):
+Métrica                 Executados   Falhados
+iterations                       1          0
+requests                        25          0
+test-scripts                    25          0
+prerequest-scripts               2          0
+assertions                      56          0
+Duração total: 2.5 s
+Dados recebidos: 9.86 kB (aprox.)
+Tempo médio de resposta: 17 ms [mín. 3 ms, máx. 89 ms, desvio-padrão 22 ms]
+
+Os códigos 400, 409 e 401 são respostas esperadas dos testes negativos.

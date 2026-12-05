@@ -1,0 +1,79 @@
+StudyMatch - Sprint 3 - Issue 30
+Data: 01/12/2026
+Ferramenta: Newman | Ambiente: Spring Boot / PostgreSQL local
+Evidência transcrita e condensada do resultado Newman apresentado pelo utilizador.
+Não é uma exportação integral do terminal. Credenciais e tokens não incluídos.
+
+Pedido | HTTP | Tempo | Asserções aprovadas
+01 - Health | 200 | 30 ms | 1
+02 - CSRF antes do login | 200 | 6 ms | 2
+03 - Login professor | 200 | 236 ms | 2
+04 - CSRF apos login | 200 | 5 ms | 2
+05 - Verificar sessao | 200 | 7 ms | 2
+06 - Confirmar curso EI | 200 | 16 ms | 2
+07 - Confirmar UC PROG | 200 | 13 ms | 2
+08 - Identificar estudantes em falta | 200 | 14 ms | 2
+09 - Criar estudante em falta (1) | 201 | 173 ms | 2
+09 - Criar estudante em falta (2) | 201 | 88 ms | 2
+09 - Criar estudante em falta (3) | 201 | 105 ms | 2
+09 - Criar estudante em falta (4) | 201 | 97 ms | 2
+09 - Criar estudante em falta (5) | 201 | 93 ms | 2
+09 - Criar estudante em falta (6) | 201 | 81 ms | 2
+09 - Criar estudante em falta (7) | 201 | 79 ms | 2
+09 - Criar estudante em falta (8) | 201 | 81 ms | 2
+09 - Criar estudante em falta (9) | 201 | 83 ms | 2
+10 - Consultar estudante persistido | 200 | 13 ms | 2
+11 - Consultar historico academico | 200 | 17 ms | 2
+12 - Criar classificacao | 201 | 28 ms | 2
+13 - Rejeitar classificacao duplicada | 409 | 15 ms | 2
+14 - Confirmar nota sem duplicados | 200 | 10 ms | 2
+15 - Consultar perfil de competencias | 200 | 26 ms | 2
+16 - Rejeitar contexto invalido | 400 | 11 ms | 2
+17 - Procurar contexto reservado | 200 | 15 ms | 2
+18 - Criar contexto valido | 201 | 12 ms | 2
+19 - Consultar contexto persistido | 200 | 8 ms | 2
+20 - Definir participantes | 200 | 54 ms | 2
+21 - Consultar participantes persistidos | 200 | 16 ms | 2
+22 - Guardar historico inicial | 200 | 10 ms | 2
+23 - Rejeitar estrategia invalida | 400 | 28 ms | 2
+24 - Gerar grupos | 201 | 127 ms | 6
+25 - Consultar geracao persistida | 200 | 20 ms | 6
+26 - Verificar historico final | 200 | 9 ms | 2
+27 - Logout professor | 200 | 4 ms | 2
+28 - Verificar sessao terminada | 401 | 3 ms | 1
+
+Asserções funcionais relevantes aprovadas:
+- Token CSRF e cabeçalho válidos antes e depois do login.
+- Professor autenticado e sessão do professor.
+- Curso EI e UC PROG existentes.
+- Identidade dos dados reservados e criação de nove estudantes.
+- Estudante PM30-01 consultado com dados consistentes.
+- Classificação criada e duplicação rejeitada.
+- Uma única nota, mesmo ID e nota original.
+- Perfil académico: 16 x 5 = 80, uma evidência.
+- Erro de validação do nome do contexto.
+- Contexto reservado sem duplicados ou colisões.
+- Contexto criado e Location devolvido; ID, nome e descrição persistidos.
+- Os nove estudantes elegíveis são exatamente os previstos.
+- Histórico inicial válido e estratégia inválida rejeitada.
+- Metadados da geração, dois grupos de quatro e cinco membros.
+- Todos os elegíveis exatamente uma vez, sem intrusos.
+- Equilíbrio e explicações válidos.
+- Nova geração e Location; resultado persistido igual ao resultado criado.
+- Apenas uma nova geração e histórico anterior preservado.
+- Logout confirmado e sessão terminada (HTTP 401).
+
+Contexto: 2 | Geração consultada: 8
+
+Resumo final Newman (valores do terminal):
+Métrica                 Executados   Falhados
+iterations                       1          0
+requests                        36          0
+test-scripts                    36          0
+prerequest-scripts               2          0
+assertions                      78          0
+Duração total: 4.6 s
+Dados recebidos: 9.56 kB (aprox.)
+Tempo médio de resposta: 45 ms [mín. 3 ms, máx. 236 ms, desvio-padrão 52 ms]
+
+Os códigos 400, 409 e 401 são respostas esperadas dos testes negativos.

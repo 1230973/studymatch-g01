@@ -22,3 +22,10 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+# Postman local workspace
+/.postman/
+/postman/collections/
+/postman/environments/
+/postman/globals/
+# SonarQube local scanner files
+/backend/.sonar/
