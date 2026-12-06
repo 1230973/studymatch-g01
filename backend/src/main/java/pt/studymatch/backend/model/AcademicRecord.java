@@ -12,9 +12,20 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "academic_records")
+@Table(
+        name = "academic_records",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_academic_record_student_uc_year",
+                columnNames = {
+                        "student_id",
+                        "course_unit_id",
+                        "academic_year"
+                }
+        )
+)
 public class AcademicRecord {
 
     @Id
@@ -32,7 +43,7 @@ public class AcademicRecord {
     @Column(nullable = false, precision = 4, scale = 2)
     private BigDecimal grade;
 
-    @Column(nullable = false)
+    @Column(name = "academic_year", nullable = false)
     private String academicYear;
 
     @Column(nullable = false)
@@ -41,9 +52,13 @@ public class AcademicRecord {
     public AcademicRecord() {
     }
 
-    public AcademicRecord(Student student, CourseUnit courseUnit,
-                          BigDecimal grade, String academicYear,
-                          Integer semester) {
+    public AcademicRecord(
+            Student student,
+            CourseUnit courseUnit,
+            BigDecimal grade,
+            String academicYear,
+            Integer semester) {
+
         this.student = student;
         this.courseUnit = courseUnit;
         this.grade = grade;

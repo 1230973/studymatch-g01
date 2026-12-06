@@ -1,0 +1,42 @@
+﻿[
+    {
+        "TestId":  "TM-01",
+        "Description":  "Escalada vertical (escrita): ROLE_STUDENT tenta POST /api/grouping-contexts com CSRF valido",
+        "ExpectedStatus":  403,
+        "ActualStatus":  403,
+        "ResponseBody":  "",
+        "Passed":  true
+    },
+    {
+        "TestId":  "TM-02",
+        "Description":  "Escalada vertical (leitura): ROLE_STUDENT tenta GET /api/students",
+        "ExpectedStatus":  403,
+        "ActualStatus":  403,
+        "ResponseBody":  "",
+        "Passed":  true
+    },
+    {
+        "TestId":  "TM-03",
+        "Description":  "Controlo horizontal (IDOR): ROLE_STUDENT (2026001) tenta GET /api/students/2026002/profile",
+        "ExpectedStatus":  403,
+        "ActualStatus":  403,
+        "ResponseBody":  "{\"timestamp\":\"2026-12-05T17:30:29.506+00:00\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/students/2026002/profile\"}",
+        "Passed":  true
+    },
+    {
+        "TestId":  "TM-04",
+        "Description":  "Protecao CSRF: ROLE_TEACHER autenticado envia POST /api/grouping-contexts sem X-CSRF-TOKEN",
+        "ExpectedStatus":  403,
+        "ActualStatus":  403,
+        "ResponseBody":  "",
+        "Passed":  true
+    },
+    {
+        "TestId":  "TM-05",
+        "Description":  "Acesso nao autenticado (GET /api/grouping-contexts) e reutilizacao de sessao apos logout (GET /api/auth/me)",
+        "ExpectedStatus":  401,
+        "ActualStatus":  401,
+        "ResponseBody":  "",
+        "Passed":  true
+    }
+]

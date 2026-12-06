@@ -1,0 +1,158 @@
+StudyMatch - Sprint 3 - Issue 30
+
+→ 01 - Health
+  GET http://localhost:8080/api/health [200 OK, 485B, 38ms]
+  √  HTTP 200
+
+→ 02 - CSRF antes do login
+  GET http://localhost:8080/api/auth/csrf [200 OK, 590B, 23ms]
+  √  HTTP 200
+  √  Token CSRF e cabeçalho válidos
+
+→ 03 - Login professor
+  POST http://localhost:8080/api/auth/login [200 OK, 589B, 229ms]
+  √  HTTP 200
+  √  Professor autenticado
+
+→ 04 - CSRF apos login
+  GET http://localhost:8080/api/auth/csrf [200 OK, 515B, 5ms]
+  √  HTTP 200
+  √  Token CSRF e cabeçalho válidos
+
+→ 05 - Verificar sessao
+  GET http://localhost:8080/api/auth/me [200 OK, 514B, 9ms]
+  √  HTTP 200
+  √  Sessão do professor
+
+→ 06 - Confirmar curso EI
+  GET http://localhost:8080/api/degree-courses [200 OK, 489B, 15ms]
+  √  HTTP 200
+  √  Curso EI existe (perfil demo)
+
+→ 07 - Confirmar UC PROG
+  GET http://localhost:8080/api/course-units [200 OK, 566B, 16ms]
+  √  HTTP 200
+  √  UC PROG existe (perfil demo)
+
+→ 08 - Identificar estudantes em falta
+  GET http://localhost:8080/api/students [200 OK, 4.58kB, 20ms]
+  √  HTTP 200
+  √  Lista de estudantes e identidade dos dados reservados
+
+Attempting to set next request to 10 - Consultar estudante persistido
+
+→ 10 - Consultar estudante persistido
+  GET http://localhost:8080/api/students/PM30-01 [200 OK, 604B, 16ms]
+  √  HTTP 200
+  √  Estudante consultado com dados consistentes
+
+→ 11 - Consultar historico academico
+  GET http://localhost:8080/api/students/PM30-01/academic-records [200 OK, 543B, 33ms]
+  √  HTTP 200
+  √  Histórico reservado sem alterações inesperadas
+
+Attempting to set next request to 13 - Rejeitar classificacao duplicada
+
+→ 13 - Rejeitar classificacao duplicada
+  POST http://localhost:8080/api/students/PM30-01/academic-records [409 Conflict, 577B, 39ms]
+  √  HTTP 409
+  √  Mensagem de duplicação esperada
+
+→ 14 - Confirmar nota sem duplicados
+  GET http://localhost:8080/api/students/PM30-01/academic-records [200 OK, 543B, 12ms]
+  √  HTTP 200
+  √  Uma única nota, mesmo ID e nota original
+
+→ 15 - Consultar perfil de competencias
+  GET http://localhost:8080/api/students/PM30-01/profile [200 OK, 771B, 25ms]
+  √  HTTP 200
+  √  Perfil académico: 16 x 5 = 80, uma evidência
+
+→ 16 - Rejeitar contexto invalido
+  POST http://localhost:8080/api/grouping-contexts [400 Bad Request, 530B, 15ms]
+  √  HTTP 400
+  √  Erro de validação do nome
+
+→ 17 - Procurar contexto reservado
+  GET http://localhost:8080/api/grouping-contexts [200 OK, 740B, 20ms]
+  √  HTTP 200
+  √  Contexto reservado sem duplicados ou colisões
+
+Attempting to set next request to 19 - Consultar contexto persistido
+
+→ 19 - Consultar contexto persistido
+  GET http://localhost:8080/api/grouping-contexts/2 [200 OK, 583B, 16ms]
+  √  HTTP 200
+  √  Contexto persistido com ID, nome e descrição
+
+→ 20 - Definir participantes
+  PUT http://localhost:8080/api/grouping-contexts/2/participants [200 OK, 910B, 133ms]
+  √  HTTP 200
+  √  Os nove estudantes elegíveis são exatamente os previstos
+
+→ 21 - Consultar participantes persistidos
+  GET http://localhost:8080/api/grouping-contexts/2/participants [200 OK, 910B, 21ms]
+  √  HTTP 200
+  √  Os nove estudantes elegíveis são exatamente os previstos
+
+→ 22 - Guardar historico inicial
+  GET http://localhost:8080/api/grouping-contexts/2/generations [200 OK, 851B, 20ms]
+  √  HTTP 200
+  √  Histórico inicial válido
+
+→ 23 - Rejeitar estrategia invalida
+  POST http://localhost:8080/api/grouping-contexts/2/generations [400 Bad Request, 529B, 32ms]
+  √  HTTP 400
+  √  Erro de pedido inválido
+
+→ 24 - Gerar grupos
+  POST http://localhost:8080/api/grouping-contexts/2/generations [201 Created, 1.48kB, 137ms]
+  √  HTTP 201
+  √  Metadados da geração
+  √  Dois grupos: quatro e cinco membros
+  √  Todos os elegíveis exatamente uma vez, sem intrusos
+  √  Equilíbrio e explicações válidos
+  √  Nova geração e Location
+
+→ 25 - Consultar geracao persistida
+  GET http://localhost:8080/api/grouping-contexts/2/generations/11 [200 OK, 1.4kB, 28ms]
+  √  HTTP 200
+  √  Metadados da geração
+  √  Dois grupos: quatro e cinco membros
+  √  Todos os elegíveis exatamente uma vez, sem intrusos
+  √  Equilíbrio e explicações válidos
+  √  Resultado persistido igual ao resultado criado
+
+→ 26 - Verificar historico final
+  GET http://localhost:8080/api/grouping-contexts/2/generations [200 OK, 994B, 20ms]
+  √  HTTP 200
+  √  Apenas uma nova geração e histórico anterior preservado
+
+→ 27 - Logout professor
+  POST http://localhost:8080/api/auth/logout [200 OK, 466B, 5ms]
+  √  HTTP 200
+  √  Logout confirmado
+
+→ 28 - Verificar sessao terminada
+  GET http://localhost:8080/api/auth/me [401 Unauthorized, 493B, 3ms]
+  √  HTTP 401
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                25 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                25 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 2 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                56 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2.9s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 10.6kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 37ms [min: 3ms, max: 229ms, s.d.: 50ms] │
+└────────────────────────────────────────────────────────────────┘
